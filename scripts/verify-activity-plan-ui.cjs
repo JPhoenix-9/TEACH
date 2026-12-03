@@ -20,6 +20,7 @@ async function fixture(browser,status,width=1280){
   else if(name==='front_porch_access')data={member:status!=='active',ask_jana:true,staff:false};
   else if(name==='porch_threads'||name==='porch_replies'){assert.equal(req.method(),'GET','No conversation messages should be sent by this test.');data=name==='porch_threads'&&status==='active'&&!removedPrivateThread?[{id:'44444444-4444-4444-8444-444444444444',channel:'ask-jana',user_id:uid,author_name:'Fixture Parent',author_staff:false,title:'Sample private question',body:'Synthetic question for UI testing.',hidden:false,created_at:new Date().toISOString()}]:[];}
   else if(name==='hide_own_porch_message'){assert.deepEqual(JSON.parse(req.postData()),{p_kind:'thread',p_id:'44444444-4444-4444-8444-444444444444'});removedPrivateThread=true;data=null;}
+  else if(name==='teach_administrators')data=null;
   else if(name==='transcript_licenses')data=status==='transcript-owner'?[{purchased_at:'2026-01-01T00:00:00Z',expires_at:'2028-01-01T00:00:00Z',revoked_at:null}]:[];
   else if(name==='family_children')data=[{id:kid,name:'Sample Child',age_years:12,grade_level:'7',archived_at:null}];
   else if(name==='child_learning_profiles')data=[{child_id:kid,details:Object.fromEntries(fields.map(f=>[f,'None']))}];
