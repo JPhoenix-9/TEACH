@@ -43,7 +43,36 @@ export default function ActivityGenerator(){
  async function prepare(e){e.preventDefault();if(input.children.some(id=>!profileComplete(profiles[id]))){setMessage('Complete the learning profile for each selected child.');setScreen('profiles');return;}if(planning==='trip'){setTripOpen(true);setTrips(null);setTripMessage('');setScreen('trips');return;}await getIdeas();}
  async function getIdeas(){const r=await generate('ideas');if(r){setSubstitution(null);setIdeas(r.ideas.map(i=>({...i,kind:'activity'})));setSeen(old=>[...old,...r.ideas.map(i=>i.title)].slice(-60));setScreen('results');}}
  async function openPlan(idea){const r=await generate('plan',{idea});if(r){setSubstitution(null);setNote(null);setSelected(idea);setPlan(r.plan);setSaveId(null);setScreen('plan');}}
- async function savePlan(){if(saveId)return saveId;if(lock.current)return null;lock.current=true;setBusy('save');setMessage('');try{const {data,error}=await getSupabase().from('activity_plans').insert({user_id:owner,title:plan.title,kind:selected?.kind||'activity',plan:{content:plan,idea:selected,ideas,request:input,trip}}).select('id').single();if(error)throw error;setSaveId(data.id);setMessage('Plan saved.');return data.id;}catch{setMessage('We couldn’t save your plan. Please try again.');return null;}finally{lock.current=false;setBusy('');}}
+ async function savePlan(){
+  if(saveId)return saveId;
+  if(lock.current)return null;
+  lock.current=true;
+  setBusy('save');
+  setMessage('');
+  try{
+   const {data,error,status}=await getSupabase().from('activity_plans').insert({
+    user_id:owner,title:plan.title,kind:selected?.kind||'activity',
+    plan:{content:plan,idea:selected,ideas,request:input,trip},
+   }).select('id').single();
+   if(error){
+    // Database messages and details can contain values from the rejected row.
+    const code=/^(?:[0-9A-Z]{5}|PGRST[0-9]{3})$/.test(error.code)?error.code:'unknown';
+    console.error('activity_plan_save_failed',{code,status});
+    setMessage('We couldn’t save your plan. Please try again.');
+    return null;
+   }
+   setSaveId(data.id);
+   setMessage('Plan saved.');
+   return data.id;
+  }catch{
+   console.error('activity_plan_save_failed',{code:'unexpected'});
+   setMessage('We couldn’t save your plan. Please try again.');
+   return null;
+  }finally{
+   lock.current=false;
+   setBusy('');
+  }
+ }
  async function showSaved(){setBusy('saved');setMessage('');const {data,error}=await getSupabase().from('activity_plans').select('id,title,kind,plan,created_at').eq('user_id',owner).order('created_at',{ascending:false}).limit(200);setBusy('');if(error){setMessage('We couldn’t open your saved plans.');return;}setSaved(data);setScreen('saved');}
  async function searchTrips(e){e.preventDefault();if(lock.current)return;setTrips(null);setTripMessage('');const r=await generate('trips');if(r){setTrips(r.trips);setTripMessage(r.message);}}
  async function findSubstitutions(e){
