@@ -70,7 +70,7 @@ export default function Watch() {
       {!message && !recording && <p role="status">Checking your webinar registration…</p>}
       {showQuestionsPlayer && (
         <iframe
-          title="Can I Really Homeschool? Your Top 10 Questions Answered"
+          title="Top 10 Questions About Homeschooling"
           src={questionsPlayer}
           width="1280"
           height="720"

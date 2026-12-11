@@ -61,7 +61,7 @@ export default function OwnedContent({section}){
     {!data.length&&<p>No GAP packages are available on this account yet.</p>}
    </>}
    {section==='webinars'&&<>
-    {data.map(row=><p key={row.webinar_slug}><a href={`/webinars/watch?webinar=${row.webinar_slug}`}>{row.webinar_slug==='5-shifts'?'Watch 5 Shifts to Stress-Free Homeschooling':'Watch Can I Really Homeschool?'}</a></p>)}
+    {data.map(row=><p key={row.webinar_slug}><a href={`/webinars/watch?webinar=${row.webinar_slug}`}>{row.webinar_slug==='5-shifts'?'Watch 5 Shifts to Stress-Free Homeschooling':'Watch Top 10 Questions About Homeschooling'}</a></p>)}
     {!data.length&&<p>You haven’t registered for a webinar yet.</p>}
    </>}
   </>}

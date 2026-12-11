@@ -8,7 +8,7 @@ create policy administrator_self on public.teach_administrators for select to au
 create policy administrator_wishes on public.family_wishes for select to authenticated using(exists(select 1 from public.teach_administrators where user_id=(select auth.uid())));
 
 create table public.teach_webinars(slug text primary key check(slug in('5-shifts','common-questions')),title text not null,ready boolean not null default false);
-insert into public.teach_webinars(slug,title) values('5-shifts','5 Shifts to Stress-Free Homeschooling'),('common-questions','Can I Really Homeschool? Your Top 10 Questions Answered');
+insert into public.teach_webinars(slug,title) values('5-shifts','5 Shifts to Stress-Free Homeschooling'),('common-questions','Top 10 Questions About Homeschooling');
 alter table public.teach_webinars enable row level security;
 revoke all on public.teach_webinars from public,anon,authenticated;
 grant select on public.teach_webinars to anon,authenticated;

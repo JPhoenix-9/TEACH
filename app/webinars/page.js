@@ -1,5 +1,6 @@
 import SiteFooter from "../components/SiteFooter";
 import Header from "../components/Header";
+import GuestWebinars from "./GuestWebinars";
 import styles from "./page.module.css";
 
 export const metadata = {
@@ -7,42 +8,17 @@ export const metadata = {
   description: "Free homeschool webinars with Jana Sheridan. Explore 5 Shifts to Stress-Free Homeschooling and answers to common homeschooling questions.",
 };
 
-export default function Webinars() {
+export default async function Webinars({ searchParams }) {
+  const { webinar } = await searchParams;
   return <>
     <div className="atmosphere-band" aria-hidden="true" />
     <Header />
     <main className={styles.page}>
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <div><p className={styles.eyebrow}>FREE WITH REGISTRATION</p><h1>Webinars <em>& Videos</em></h1><p className={styles.lead}>A little guidance.<br />A more confident way forward.</p><p>Explore practical help for learning at home, with Jana Sheridan. Choose a webinar and register free to watch.</p><a className={styles.textLink} href="#webinars">Explore the webinars ↓</a></div>
-          <img src="/Icons/webinars.png" alt="" aria-hidden="true" />
-        </div>
+      <section className={styles.heading}>
+        <h1>Webinars &amp; Videos</h1>
+        <p>Free homeschooling webinars with Jana Sheridan.</p>
       </section>
-
-      <section className={styles.collection} id="webinars" aria-label="Homeschool webinars">
-        <article className={styles.feature}>
-          <img className={styles.featureImage} src="/webinars/five-shifts-directory.jpg" width="1080" height="720" alt="A mother and her two sons learning together at home" />
-          <div className={styles.featureCopy}>
-            <p className={styles.eyebrow}>FREE WITH REGISTRATION · AVAILABLE NOW</p>
-            <h2>5 Shifts to<br />Stress-Free Homeschooling</h2>
-            <p>Discover five key things you need to understand to make homeschooling work for your family.</p><p>Explore the principles behind effective teaching and a homeschool that fits your family.</p>
-            <p className={styles.presenter}>Presented by Jana Sheridan</p>
-            <a className={styles.primary} href="https://www.homeschool-911.com/webinar-registration" target="_blank" rel="noopener noreferrer">Register to watch free ↗</a>
-            <p className={styles.note}>Registration currently opens on Homeschool-911.</p>
-          </div>
-        </article>
-
-        <article className={styles.feature}>
-          <img className={styles.featureImage} src="/webinars/common-questions-directory.jpg" width="1080" height="720" alt="A mother and daughter reading together at a sunlit table" />
-          <div className={styles.featureCopy}>
-            <p className={styles.eyebrow}>FREE WITH REGISTRATION</p>
-            <h2>Can I Really Homeschool?<br /><em>Your Top 10 Questions Answered</em></h2>
-            <p>Jana addresses ten of the questions parents most often ask about homeschooling.</p>
-            <p className={styles.presenter}>Presented by Jana Sheridan</p>
-            <a className={styles.primary} href="/webinars/common-questions/register">Register to watch free →</a>
-          </div>
-        </article>
-      </section>
+      <GuestWebinars initialSelection={webinar} />
 
       <section className={styles.about}>
         <div className={styles.aboutInner}><p className={styles.eyebrow}>YOUR PRESENTER</p><h2>Meet Jana Sheridan</h2><p>A veteran homeschool mom and former private Christian school principal, Jana brings more than 25 years of teaching experience across every grade level. She has led a homeschool support group of more than 100 families and written a newspaper column on parenting and children’s health.</p></div>
