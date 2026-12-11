@@ -5,9 +5,11 @@ const listName = 'TEACH Webinar Registrants';
 const folderName = 'TEACH Webinars';
 
 async function brevo(path, payload) {
+  const key = process.env.TEACH_BREVO_CONTACTS_API_KEY || process.env.TEACH_BREVO_API_KEY;
+  if (!key) throw new Error('Brevo contacts API key is missing');
   const response = await fetch('https://api.brevo.com/v3/contacts' + path, {
     method: payload ? 'POST' : 'GET',
-    headers: { 'api-key': process.env.TEACH_BREVO_API_KEY, 'content-type': 'application/json' },
+    headers: { 'api-key': key, 'content-type': 'application/json' },
     body: payload ? JSON.stringify(payload) : undefined,
     signal: AbortSignal.timeout(5000),
   });
