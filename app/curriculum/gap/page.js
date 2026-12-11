@@ -9,6 +9,8 @@ export const metadata = {
   description: "Download GAP and be homeschooling in 20 minutes. Zero worksheets. Complete age-appropriate curriculum, teaching methods, and instructions for 4–6 weeks, with no other purchase needed.",
 };
 
+const gapExplainerUrl = "https://video.wixstatic.com/video/d65cd2_98442d4696bc419ebd62f83de5802113/720p/mp4/file.mp4";
+
 const packageDescriptions = [
   { grades: "K–2", label: "Kindergarten through second grade", id: "k-2", image: "a869c008bf84480991c85f9fa18fd141", text: "An age-appropriate starting curriculum for your youngest learners, with teaching methods and complete instructions to guide you through each subject area." },
   { grades: "3–5", label: "Third through fifth grade", id: "3-5", image: "cffd2456ab344d298227d346207c1e20", text: "Subject-specific curriculum for the upper elementary years, with teaching guidance and full instructions prepared for this stage of learning." },
@@ -43,6 +45,25 @@ export default function GAP() {
       <section className={`${styles.section} ${styles.opening}`}>
         <div><p className={styles.eyebrow}>A BRIDGE INTO HOMESCHOOLING</p><h2>You don’t need every answer<br />to take the first step.</h2></div>
         <div><p>Perhaps your child needs to leave a difficult school situation now. Perhaps you’ve already decided to homeschool, but haven’t chosen a long-term curriculum. You need to know both what to teach and how to teach it.</p><p>GAP supplies the curriculum, teaching methods, and complete instructions in one downloadable package. You can begin in 20 minutes, then use the next 4–6 weeks to settle into homeschooling and make thoughtful decisions about what comes next.</p></div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="gap-explainer-heading">
+        <div className={styles.center}>
+          <h2 id="gap-explainer-heading">See how GAP works</h2>
+          <video
+            controls
+            playsInline
+            preload="none"
+            width={1280}
+            height={720}
+            poster="https://static.wixstatic.com/media/d65cd2_98442d4696bc419ebd62f83de5802113f000.jpg"
+            aria-labelledby="gap-explainer-heading"
+            style={{ display: "block", width: "100%", height: "auto", background: "#201b15" }}
+          >
+            <source src={gapExplainerUrl} type="video/mp4" />
+          </video>
+          <p className={styles.note}><a className={styles.textLink} href={gapExplainerUrl}>Open the GAP video directly</a></p>
+        </div>
       </section>
 
       <section className={styles.inside} id="inside">
