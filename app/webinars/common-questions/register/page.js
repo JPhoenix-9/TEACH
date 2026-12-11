@@ -2,7 +2,7 @@ import RegistrationPage from "../../components/RegistrationPage";
 
 export const metadata = {
   title: "Can I Really Homeschool? Your Top 10 Questions Answered | TEACH",
-  description: "A free webinar with Jana Sheridan to help you take your next step with confidence. Your top 10 homeschooling questions answered. Coming soon, with registration required.",
+  description: "A free webinar with Jana Sheridan to help you take your next step with confidence. Your top 10 homeschooling questions answered. Free with registration.",
   robots: { index: false, follow: false },
 };
 

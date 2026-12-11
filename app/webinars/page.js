@@ -4,7 +4,7 @@ import styles from "./page.module.css";
 
 export const metadata = {
   title: "Webinars & Videos | TEACH",
-  description: "Free homeschool webinars with Jana Sheridan. Explore 5 Shifts to Stress-Free Homeschooling and upcoming answers to common homeschooling questions.",
+  description: "Free homeschool webinars with Jana Sheridan. Explore 5 Shifts to Stress-Free Homeschooling and answers to common homeschooling questions.",
 };
 
 export default function Webinars() {
@@ -32,13 +32,14 @@ export default function Webinars() {
           </div>
         </article>
 
-        <article className={`${styles.feature} ${styles.upcoming}`}>
+        <article className={styles.feature}>
           <img className={styles.featureImage} src="/webinars/common-questions-directory.jpg" width="1080" height="720" alt="A mother and daughter reading together at a sunlit table" />
           <div className={styles.featureCopy}>
-            <p className={styles.eyebrow}>FREE WITH REGISTRATION · COMING SOON</p>
+            <p className={styles.eyebrow}>FREE WITH REGISTRATION</p>
             <h2>Can I Really Homeschool?<br /><em>Your Top 10 Questions Answered</em></h2>
-            <p>Jana addresses ten of the questions parents most often ask about homeschooling.</p><p>This new webinar has been filmed and is preparing for release. Check back here when it becomes available.</p>
-            <p className={styles.presenter}>Presented by Jana Sheridan</p><span className={styles.status}>Coming Soon</span>
+            <p>Jana addresses ten of the questions parents most often ask about homeschooling.</p>
+            <p className={styles.presenter}>Presented by Jana Sheridan</p>
+            <a className={styles.primary} href="/webinars/common-questions/register">Register to watch free →</a>
           </div>
         </article>
       </section>
