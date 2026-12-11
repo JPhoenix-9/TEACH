@@ -22,9 +22,9 @@ export default function RegistrationPage({ title, subtitle, description, introdu
           <p className={styles.invitation}>A little guidance can make the next step feel possible.</p>
         </div>
         <aside className={styles.panel} aria-labelledby="registration-heading">
-          <p className={styles.eyebrow}>{upcoming ? "COMING SOON" : "MAKE YOURSELF AT HOME"}</p>
-          <h2 id="registration-heading">{upcoming ? "Be ready to begin." : "Register free to watch."}</h2>
-          <p>{upcoming ? "This webinar has been filmed and is preparing for release. Registration will open here when it’s ready." : "Your next step toward a more confident homeschool starts here."}</p>
+          <p className={styles.eyebrow}>MAKE YOURSELF AT HOME</p>
+          <h2 id="registration-heading">Register free to watch.</h2>
+          <p>Your next step toward a more confident homeschool starts here.</p>
           <WebinarForm slug={slug} upcoming={upcoming}/>
         </aside>
       </section>
