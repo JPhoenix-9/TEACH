@@ -18,7 +18,13 @@ async function findNamed(path, collection, name) {
   const limit = 10;
   for (let offset = 0; ; offset += limit) {
     const result = await brevo(path + '?limit=' + limit + '&offset=' + offset);
-    if (!result.ok) throw new Error('Brevo ' + collection + ' lookup returned HTTP ' + result.status);
+    if (!result.ok) {
+      const code = String(result.data?.code ?? '');
+      const detail = String(result.data?.message ?? '');
+      const ipRestricted = /(?:ip address|authorized ip|whitelist)/i.test(detail);
+      const reason = ipRestricted ? 'source IP restriction' : /^[a-z_]{1,40}$/.test(code) ? code : 'no provider code';
+      throw new Error('Brevo ' + collection + ' lookup returned HTTP ' + result.status + ' (' + reason + ')');
+    }
     const items = result.data?.[collection] ?? (result.data?.count === 0 ? [] : null);
     if (!Array.isArray(items)) throw new Error('Brevo returned an unexpected ' + collection + ' response');
     const match = items.find(item => item.name === name);
