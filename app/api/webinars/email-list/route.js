@@ -15,11 +15,12 @@ async function brevo(path, payload) {
 }
 
 async function findNamed(path, collection, name) {
-  const limit = 50;
+  const limit = 10;
   for (let offset = 0; ; offset += limit) {
     const result = await brevo(path + '?limit=' + limit + '&offset=' + offset);
-    const items = result.data?.[collection];
-    if (!result.ok || !Array.isArray(items)) throw new Error('Brevo lookup failed');
+    if (!result.ok) throw new Error('Brevo ' + collection + ' lookup returned HTTP ' + result.status);
+    const items = result.data?.[collection] ?? (result.data?.count === 0 ? [] : null);
+    if (!Array.isArray(items)) throw new Error('Brevo returned an unexpected ' + collection + ' response');
     const match = items.find(item => item.name === name);
     if (match || items.length < limit) return match?.id;
   }
