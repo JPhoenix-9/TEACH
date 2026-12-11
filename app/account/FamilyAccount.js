@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import {getSupabase} from "../lib/supabase-browser";
 import {safeReturnTo,authPath} from "../lib/auth-return.mjs";
+import {updateWebinarEmailList} from "../lib/webinar-email-list";
 import LearningProfiles from "./LearningProfiles";
 import s from "../components/account.module.css";
 export default function FamilyAccount({returnTo}){
@@ -17,11 +18,22 @@ export default function FamilyAccount({returnTo}){
  }catch(error){if(alive){setFailed(true);setMessage("We couldn’t load your family profile. Refresh this page to try again. Your saved records have not been changed.");}}}load();
  const {data:listener}=sb.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT")window.location.replace("/login");});
  return()=>{alive=false;listener.subscription.unsubscribe();};},[next]);
+ function setStatusForEmailSync(){
+  setFailed(true);
+  setMessage("Your TEACH preferences were saved, but Brevo could not confirm the opt-out. Try saving again.");
+ }
  function clearFeedback(){setSaved(false);setFailed(false);setMessage("");}
  function changeChild(id,field,value){clearFeedback();setChildren(old=>old.map(c=>c.id===id?{...c,[field]:value}:c));}
  async function save(e){e.preventDefault();setBusy(true);setFailed(false);clearFeedback();try{
   const sb=getSupabase();const {data,error:authError}=await sb.auth.getUser();if(authError||!data.user||data.user.id!==user.id)throw new Error("Your session has ended. Please log in again.");
   const {error}=await sb.rpc("save_family_profile",{p_parent_name:name.trim(),p_phone:phone.trim(),p_marketing_opt_in:marketing,p_children:children.map(c=>({id:c.id,name:c.name.trim(),age_years:c.age_years===""||c.age_years==null?null:Number(c.age_years),grade_level:c.grade_level.trim(),archived_at:c.archived_at||null}))});if(error)throw error;
+  if(!marketing){
+   const sync=await updateWebinarEmailList(sb, 'opt-out').catch(()=>null);
+   if(!sync?.ok){
+    setStatusForEmailSync();
+    return;
+   }
+  }
   setChildren(old=>old.filter(c=>!c.archived_at).map(c=>({...c,fresh:false})));setSaved(true);setProfileVersion(v=>v+1);
  }catch(error){setFailed(true);setMessage(error.message||"We couldn’t finish saving. Please try again; your entries remain on this screen.");}finally{setBusy(false);}}
  async function logout(){setBusy(true);clearFeedback();const {error}=await getSupabase().auth.signOut();if(error){setFailed(true);setMessage("We couldn’t sign you out. Please try again.");setBusy(false);}else window.location.replace("/login");}
