@@ -1,7 +1,9 @@
+import {prepareDrafts} from '../../../lib/webinar-drafts';
+import emails from '../../../lib/webinar-emails.json';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseProjectUrl, supabasePublishableKey } from '../../../lib/supabase-config.mjs';
 
-import { addWebinarContact, removeWebinarContact, prepareWebinarLists } from '../../../lib/webinar-brevo';
+import { addWebinarContact, removeWebinarContact, prepareWebinarLists, webinarCounts } from '../../../lib/webinar-brevo';
 
 export async function POST(request) {
   const token = request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
@@ -17,15 +19,18 @@ export async function POST(request) {
   }
 
   const { action } = await request.json().catch(() => ({})) ?? {};
-  if (!['setup', 'register', 'opt-out'].includes(action)) {
+  if (!['drafts','preview','counts', 'setup', 'register', 'opt-out'].includes(action)) {
     return Response.json({ error: 'Invalid email list action.' }, { status: 400 });
   }
 
   try {
-    if (action === 'setup') {
+    if (['drafts','preview','counts','setup'].includes(action)) {
       const role = await sb.from('teach_administrators').select('user_id').eq('user_id', user.id).maybeSingle();
       if (role.error) throw new Error('Administrator lookup failed');
       if (!role.data) return Response.json({ error: 'Administrator access is required.' }, { status: 403 });
+      if(action==='preview')return Response.json(emails,{headers:{'Cache-Control':'private, no-store'}});
+      if(action==='drafts')return Response.json(await prepareDrafts());
+      if (action === 'counts') return Response.json(await webinarCounts(), {headers:{'Cache-Control':'private, no-store'}});
       return Response.json(await prepareWebinarLists());
     }
 

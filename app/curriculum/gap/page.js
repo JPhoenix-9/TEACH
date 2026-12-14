@@ -1,3 +1,5 @@
+import PublicPlayer from '../../components/PublicPlayer';
+import {publicPlayer} from '../../lib/public-player.mjs';
 import MoneyBackGuarantee from '../../components/MoneyBackGuarantee';
 import SiteFooter from "../../components/SiteFooter";
 import Header from "../../components/Header";
@@ -21,7 +23,8 @@ const packageDescriptions = [
 ];
 const packages = GAP_PACKAGES.map(item => ({...item,text:packageDescriptions.find(description=>description.id===item.id).text}));
 
-export default function GAP() {
+export default async function GAP() {
+  const player=await publicPlayer('gap');
   return <>
     <div className="atmosphere-band" aria-hidden="true" />
     <Header />
@@ -52,7 +55,7 @@ export default function GAP() {
       <section className={styles.section} aria-labelledby="gap-explainer-heading">
         <div className={styles.center}>
           <h2 id="gap-explainer-heading">See how GAP works</h2>
-          <video
+          {player?<PublicPlayer src={player} title="GAP Curriculum introduction"/>:<> <video
             controls
             playsInline
             preload="none"
@@ -64,7 +67,7 @@ export default function GAP() {
           >
             <source src={gapExplainerUrl} type="video/mp4" />
           </video>
-          <p className={styles.note}><a className={styles.textLink} href={gapExplainerUrl}>Open the GAP video directly</a></p>
+          <p className={styles.note}><a className={styles.textLink} href={gapExplainerUrl}>Open the GAP video directly</a></p></>}
         </div>
       </section>
 

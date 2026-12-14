@@ -1,3 +1,4 @@
+import {packSize,packCheckout,settlePack} from './packs.mjs';
 import {availablePlans, plans, subscriptionCheckout, billingPortal, processSubscriptionEvent} from './recurring.mjs';
 export const ACCOUNT_ID='acct_1UTS0sEH2BoIIOEO';
 const privateCouponId='teach_private_blueprint_gap_fulfillment_test';
@@ -71,6 +72,7 @@ export function createHandler({admin,Stripe,env, sandbox=null}){
     }
     if(!['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired'].includes(event.type))return json({received:true});
     const session=await stripe.checkout.sessions.retrieve(event.data.object.id);
+    if(session.metadata?.teach_pack){await settlePack({session,admin,stripe,livemode});return json({received:true});}
     if(session.metadata?.teach_order_id==null)return json({received:true});
     const result=await admin.from('teach_orders').select('*').eq('id',session.metadata.teach_order_id).maybeSingle();
     if(result.error||!result.data)throw new Error('order_unavailable');
@@ -91,7 +93,7 @@ export function createHandler({admin,Stripe,env, sandbox=null}){
    }
    const account=await stripe.accounts.retrieve();
    if(account.id!==accountId||!account.charges_enabled)return action==='status'?json({ready:false}):json({error:'TEACH payment setup needs attention. No payment has been taken.'},503);
-   if(action==='status')return json({ready:true,plans:availablePlans(env),manageSubscriptions:!!env('TEACH_PORTAL_CONFIG'),transcriptReady:env('TRANSCRIPT_CHECKOUT_ENABLED')==='true'});
+   if(action==='status')return json({ready:true,...(packSize(env)?{packCredits:packSize(env)}:{}),plans:availablePlans(env),manageSubscriptions:!!env('TEACH_PORTAL_CONFIG'),transcriptReady:env('TRANSCRIPT_CHECKOUT_ENABLED')==='true'});
    if(action==='cancel'){
     const pending=await admin.from('teach_orders').select('*').eq('user_id',user.id).eq('state','reserved').like('product_key','gap-%').limit(1).maybeSingle();
     if(pending.error)throw new Error('pending_order_unavailable');
@@ -108,6 +110,7 @@ export function createHandler({admin,Stripe,env, sandbox=null}){
    if(typeof body.product!=='string'||Object.keys(body).some(k=>k!=='product'))return json({error:'Choose a valid TEACH product.'},400);
    const privateCheckout=livemode&&body.product===privateProduct&&!!privateTestUser&&user.id===privateTestUser;
    if(privatePreviews.includes(origin)&&!privateCheckout)return json({error:'This preview is only for the private checkout test.'},403);
+   if(body.product==='activity-pack')return await packCheckout({admin,stripe,user,json,env});
    if (plans.has(body.product)) {
      return await subscriptionCheckout({stripe, admin, user, env, name:body.product, json});
    }

@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { webinars } from './catalog';
+import { webinars as catalog } from './catalog';
 import styles from './page.module.css';
 
-export default function GuestWebinars({ initialSelection }) {
+export default function GuestWebinars({ initialSelection, shiftsOpen }) {
+  const webinars=catalog.map(w=>w.id==='5-shifts'?{...w,available:shiftsOpen}:w);
   const [selectedId, setSelectedId] = useState(webinars.some(webinar => webinar.id === initialSelection && webinar.available) ? initialSelection : null);
   const [email, setEmail] = useState('');
   const [player, setPlayer] = useState(null);

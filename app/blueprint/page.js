@@ -1,3 +1,5 @@
+import PublicPlayer from '../components/PublicPlayer';
+import {publicPlayer} from '../lib/public-player.mjs';
 import MoneyBackGuarantee from '../components/MoneyBackGuarantee';
 import SiteFooter from "../components/SiteFooter";
 import Header from "../components/Header";
@@ -14,7 +16,8 @@ export const metadata = {
 
 
 
-export default function Blueprint() {
+export default async function Blueprint() {
+  const player=await publicPlayer('blueprint');
   return <>
     <div className="atmosphere-band" aria-hidden="true" />
     <Header />
@@ -35,7 +38,7 @@ export default function Blueprint() {
 
       <section className={styles.section} id="video">
         <div className={styles.center}><p className={styles.eyebrow}>START WITH A LITTLE CLARITY</p><h2>Practical guidance for the way you teach.</h2><p>Meet the Homeschool Success Blueprint and see how it can help you take your next step.</p></div>
-        <SalesVideo />
+        {player?<PublicPlayer src={player} title="Homeschool Success Blueprint introduction"/>:<> <SalesVideo /></>}
       </section>
 
       <section className={styles.topics}>
