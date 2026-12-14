@@ -69,3 +69,19 @@ test('cancelling an unfinished GAP checkout is scoped to the authenticated famil
  const response=await handle(new Request('https://example.invalid/teach-commerce/cancel',{method:'POST',headers:{origin:'https://teachforlove.com',authorization:'Bearer fixture'},body:JSON.stringify({user_id:B})}));
  assert.equal(response.status,200);assert(filters.some(([key,value])=>key==='user_id'&&value===A));assert.deepEqual(expired,['cs_fixture']);assert.equal(updated,true);
 });
+
+test('student checkout availability requires explicit service configuration', async () => {
+  class StatusStripe {
+    static createFetchHttpClient() {}
+    accounts = {retrieve: async () => ({id:'acct_1UTS0sEH2BoIIOEO', charges_enabled:true})};
+  }
+  const admin = {rpc:async () => ({data:{
+    teach_stripe_secret_key:'fixture', teach_stripe_webhook_secret:'fixture',
+  }})};
+  for (const enabled of [undefined, 'false', 'true']) {
+    const env = name => name === 'TRANSCRIPT_CHECKOUT_ENABLED' ? enabled : undefined;
+    const handle = createHandler({admin, Stripe:StatusStripe, env});
+    const result = await handle(new Request('https://example.invalid/teach-commerce/status'));
+    assert.deepEqual(await result.json(), {ready:true, transcriptReady:enabled === 'true'});
+  }
+});

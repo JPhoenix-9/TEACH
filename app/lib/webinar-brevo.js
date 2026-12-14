@@ -54,8 +54,7 @@ export async function getWebinarList() {
   return listId;
 }
 
-// Each resource is a segment of the same contact base. Only the main list
-// starts the welcome sequence, so a second choice never repeats the welcome.
+// Resource lists share contacts. Use the main list for the one-time welcome.
 const resourceLists = new Map([
   ['common-questions', 'TEACH • Top 10 Questions'],
   ['5-shifts', 'TEACH • Five Shifts'],
@@ -78,8 +77,14 @@ export async function addWebinarContact(address, firstName, resource) {
   if (resource) {
     const name = resourceLists.get(resource);
     if (!name) throw new Error('Unknown webinar');
-    const segment = await setup(name);
-    if (!suppressed.includes(segment)) wanted.push(segment);
+    try {
+      const segment = await setup(name);
+      if (!suppressed.includes(segment)) wanted.push(segment);
+    } catch {
+      // Keep playback available when the provider only permits the main list.
+      // A later visit retries the segment even for existing subscribers.
+      console.warn('Webinar segment unavailable', resource);
+    }
   }
   const missing = wanted.filter(id => !contact?.listIds?.includes(id));
   if (!missing.length) return;

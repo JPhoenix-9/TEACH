@@ -62,7 +62,7 @@ export default function OwnedContent({section}){
    </>}
    {section==='webinars'&&<>
     {data.map(row=><p key={row.webinar_slug}><a href={`/webinars/watch?webinar=${row.webinar_slug}`}>{row.webinar_slug==='5-shifts'?'Watch 5 Shifts to Stress-Free Homeschooling':'Watch Top 10 Questions About Homeschooling'}</a></p>)}
-    {!data.length&&<p>You haven’t registered for a webinar yet.</p>}
+    {!data.length&&<p>No earlier registrations are linked to this account. You can watch with your email address on the webinars page.</p>}
    </>}
   </>}
   <div className={s.links}><a href="/my-desk">Back to My Desk</a><a href={browse}>Explore {name}</a></div>
