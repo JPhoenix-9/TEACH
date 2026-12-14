@@ -6,6 +6,7 @@ const admin=createClient(Deno.env.get('SUPABASE_URL')!,keys.default||Deno.env.ge
 // Only the TEACH production project should inherit this live catalog.
 const catalog: Record<string, string> = {
   PLANNER_YEAR_PRICE: 'price_1UmSCaEH2BoIIOEOCmkepgzv',
+  ACTIVITY_PACK_PRICE: 'price_1UmbGnEH2BoIIOEOv84cixp1',
   ACTIVITY_MONTH_PRICE: 'price_1UmSCiEH2BoIIOEOQiAPALfY',
   ACTIVITY_YEAR_PRICE: 'price_1UmSCoEH2BoIIOEOLypyHFMA',
   TEACH_PORTAL_CONFIG: 'bpc_1UmSCvEH2BoIIOEOj6RGo4Bu',
