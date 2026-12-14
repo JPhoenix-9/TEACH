@@ -11,6 +11,8 @@ export default function Page(){
    <p>Explore a topic together with activities shaped around your children, available time, budget, and supplies. Choose from three ideas, develop a full plan, or look for related field trip opportunities.</p>
    <div className={styles.actions}><a className={styles.primary} href="/generators/activity">Open Activity Generator →</a></div>
    <p className={styles.muted}>Sign in with the TEACH account that has generator access.</p>
+   <p>Both subscriptions include 120 credits each calendar month. The allowance resets on the first of the month at midnight UTC. Unused monthly credits expire. Purchased credits carry forward and require an active subscription.</p>
+   <p>One credit covers a supply list, three ideas or a substitution. A full plan uses 3 credits, a revision uses 2 and a field trip search uses 5.</p>
    <SubscriptionOptions product="activity-generator"/>
   </section>
   <section className={`${styles.section} ${styles.soft}`} aria-labelledby="more-generators">
