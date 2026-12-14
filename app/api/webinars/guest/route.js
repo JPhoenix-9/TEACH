@@ -21,7 +21,7 @@ export async function POST(request) {
   }
 
   try {
-    await addWebinarContact(email);
+    await addWebinarContact(email, undefined, webinar.id);
     return Response.json({ src });
   } catch (error) {
     console.error('Webinar guest signup:', error.message);

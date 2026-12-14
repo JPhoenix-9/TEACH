@@ -1,15 +1,22 @@
 import Header from "./components/Header";
 import SiteFooter from "./components/SiteFooter";
 
+export const metadata = {
+  title: "TEACH | Homeschool Curriculum and Guidance for Parents",
+  description: "Explore free homeschooling webinars, get guidance from Jana Sheridan in Homeschool Success Blueprint, or start teaching with GAP Curriculum.",
+  alternates: { canonical: "/" },
+  openGraph: { url: "/", images: ["/TEACH-hero-children.png"] },
+};
+
 const destinations = [
   { image: "/Icons/courses-curriculum.png", title: "Courses & Curriculum", text: "Thoughtful resources for learning at home.", href: "/curriculum", status: "Paid curriculum" },
-  { image: "/Icons/generators.png", title: "Generators", text: "Tools that help turn ideas, learning, and experience into something useful.", href: "/generators", status: "Coming soon", upcoming: true },
+  { image: "/Icons/generators.png", title: "Generators", text: "Plan hands-on activities or build a high school transcript.", href: "/generators", status: "Explore the tools" },
   { image: "/Icons/blueprint.png", title: "Homeschool Success Blueprint", text: "A practical path for building a homeschool that fits your family.", href: "/blueprint", status: "Paid course" },
-  { image: "/Icons/planner.png", title: "Planner & Attendance", text: "Keep the essentials organized without turning home into school administration.", href: "/planner", status: "Coming soon", upcoming: true },
+  { image: "/Icons/planner.png", title: "Planner & Attendance", text: "Keep the essentials organized without turning home into school administration.", href: "/planner", status: "Try a preview" },
   { image: "/Icons/library.png", title: "TEACH Library", text: "Free articles, guidance, ideas, and resources to return to whenever you need them.", href: "/library", status: "Free to read" },
-  { image: "/Icons/webinars.png", title: "Webinars & Videos", text: "Watch practical teaching and homeschool guidance on your own time.", href: "/webinars", status: "Free with registration" },
-  { image: "/Icons/front-porch.png", title: "The Front Porch", text: "Community included with Blueprint, curriculum, or generator purchases.", href: "/front-porch", status: "Coming soon", upcoming: true },
-  { image: "/Icons/my-desk.png", title: "My Desk", text: "Your purchased resources and tools, together in one personal TEACH space.", href: "/my-desk", status: "Coming soon", upcoming: true },
+  { image: "/Icons/webinars.png", title: "Webinars & Videos", text: "Watch practical teaching and homeschool guidance on your own time.", href: "/webinars", status: "Free with email" },
+  { image: "/Icons/front-porch.png", title: "The Front Porch", text: "Meet other families with the complete Blueprint, GAP or an eligible generator purchase.", href: "/front-porch", status: "Member community" },
+  { image: "/Icons/my-desk.png", title: "My Desk", text: "Your purchased resources and tools, together in one personal TEACH space.", href: "/my-desk", status: "Family account" },
 ];
 
 export default function Home() {
@@ -42,7 +49,7 @@ export default function Home() {
               <a className="destination-card" href={item.href} key={item.title}>
                 <img className="destination-image" src={item.image} alt="" aria-hidden="true" />
                 <div className="destination-card-copy">
-                  <span className={`destination-status${item.upcoming ? " destination-status-pending" : ""}`}>{item.status}</span>
+                  <span className="destination-status">{item.status}</span>
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
                   <span className="destination-link">Explore →</span>

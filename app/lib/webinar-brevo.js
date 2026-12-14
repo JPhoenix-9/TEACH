@@ -31,8 +31,8 @@ async function findNamed(path, collection, name) {
   }
 }
 
-export async function setup() {
-  let listId = await findNamed('/lists', 'lists', listName);
+export async function setup(name = listName) {
+  let listId = await findNamed('/lists', 'lists', name);
   if (listId) return listId;
 
   let folderId = await findNamed('/folders', 'folders', folderName);
@@ -42,8 +42,8 @@ export async function setup() {
     if (!folderId) throw new Error('Brevo folder creation failed');
   }
 
-  const list = await brevo('/lists', { name: listName, folderId });
-  listId = list.ok ? list.data?.id : await findNamed('/lists', 'lists', listName);
+  const list = await brevo('/lists', { name, folderId });
+  listId = list.ok ? list.data?.id : await findNamed('/lists', 'lists', name);
   if (!listId) throw new Error('Brevo list creation failed');
   return listId;
 }
@@ -54,20 +54,55 @@ export async function getWebinarList() {
   return listId;
 }
 
-export async function addWebinarContact(email, firstName) {
-  const listId = await getWebinarList();
-  const contact = await brevo('/' + encodeURIComponent(email));
-  if (!contact.ok && contact.status !== 404) throw new Error('Brevo contact lookup failed');
-  if (contact.data?.emailBlacklisted || contact.data?.listUnsubscribed?.includes(listId) ||
-      contact.data?.listIds?.includes(listId)) return;
+// Each resource is a segment of the same contact base. Only the main list
+// starts the welcome sequence, so a second choice never repeats the welcome.
+const resourceLists = new Map([
+  ['common-questions', 'TEACH • Top 10 Questions'],
+  ['5-shifts', 'TEACH • Five Shifts'],
+]);
 
-  const saved = contact.ok
-    ? await brevo('/lists/' + listId + '/contacts/add', { emails: [email] })
-    : await brevo('', {
-      email,
-      ...(firstName && { attributes: { FIRSTNAME: firstName } }),
-      listIds: [listId],
-      updateEnabled: true,
-    });
-  if (!saved.ok || saved.data?.contacts?.failure?.length) throw new Error('Brevo contact save failed');
+async function findContact(email) {
+  const result = await brevo('/' + encodeURIComponent(email));
+  if (result.status === 404) return null;
+  if (!result.ok || !result.data) throw new Error('Brevo contact lookup failed');
+  return result.data;
+}
+
+export async function addWebinarContact(address, firstName, resource) {
+  const email = address.trim().toLowerCase();
+  const [main, contact] = await Promise.all([getWebinarList(), findContact(email)]);
+  const suppressed = contact?.listUnsubscribed ?? [];
+  if (contact?.emailBlacklisted || suppressed.includes(main)) return;
+
+  const wanted = [main];
+  if (resource) {
+    const name = resourceLists.get(resource);
+    if (!name) throw new Error('Unknown webinar');
+    const segment = await setup(name);
+    if (!suppressed.includes(segment)) wanted.push(segment);
+  }
+  const missing = wanted.filter(id => !contact?.listIds?.includes(id));
+  if (!missing.length) return;
+
+  const saved = await brevo('', {
+    email,
+    ...(!contact && firstName && { attributes: { FIRSTNAME: firstName } }),
+    listIds: missing,
+    updateEnabled: true,
+  });
+  if (!saved.ok) throw new Error('Brevo contact save failed');
+}
+
+export async function removeWebinarContact(email) {
+  const contact = await findContact(email);
+  if (!contact) return;
+  const names = [listName, ...resourceLists.values()];
+  const ids = await Promise.all(names.map(name => findNamed('/lists', 'lists', name)));
+  for (const id of ids) {
+    if (!id || !contact.listIds?.includes(id)) continue;
+    const result = await brevo('/lists/' + id + '/contacts/remove', { emails: [email] });
+    if (!result.ok || result.data?.contacts?.failure?.length) {
+      throw new Error('Brevo list removal failed');
+    }
+  }
 }

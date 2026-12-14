@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { supabaseProjectUrl, supabasePublishableKey } from '../../../lib/supabase-config.mjs';
 
-import { addWebinarContact, brevo, getWebinarList, setup } from '../../../lib/webinar-brevo';
+import { addWebinarContact, removeWebinarContact, setup } from '../../../lib/webinar-brevo';
 
 export async function POST(request) {
   const token = request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
@@ -35,20 +35,14 @@ export async function POST(request) {
       sb.from('family_profiles').select('marketing_opt_in').eq('user_id', user.id).maybeSingle(),
     ]);
     if (registration.error || profile.error) throw new Error('Consent lookup failed');
-    if (!registration.data || !profile.data) return new Response(null, { status: 204 });
+    if (!profile.data || (action === 'register' && !registration.data)) return new Response(null, { status: 204 });
     if (action === 'opt-out' && profile.data.marketing_opt_in) return new Response(null, { status: 204 });
 
     const email = user.email.trim().toLowerCase();
     if (profile.data.marketing_opt_in) {
       await addWebinarContact(email, registration.data.first_name);
     } else {
-      const listId = await getWebinarList();
-      const contact = await brevo('/' + encodeURIComponent(email));
-      if (!contact.ok && contact.status !== 404) throw new Error('Brevo contact lookup failed');
-      if (contact.data?.listIds?.includes(listId)) {
-        const removal = await brevo('/lists/' + listId + '/contacts/remove', { emails: [email] });
-        if (!removal.ok || removal.data?.contacts?.failure?.length) throw new Error('Brevo list removal failed');
-      }
+      await removeWebinarContact(email);
     }
     return new Response(null, { status: 204 });
   } catch (error) {

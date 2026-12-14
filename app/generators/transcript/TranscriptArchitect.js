@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import CheckoutButton from '../../components/CheckoutButton';
 import {getSupabase} from '../../lib/supabase-browser';
 import {SUBJECTS,POINTS,academicRecord,fingerprint,isCertified,newProject,parseTitles,readProject,recordProblems,researchRecord,reportMatches,safeFilename,totals,safeUrl,transcriptEntryAction} from './model.mjs';
 import CourseGrid from './components/CourseGrid';
@@ -97,7 +98,12 @@ export default function TranscriptArchitect(){
  <p>Continue a saved transcript or import a project backup, or use an available student purchase to start a new record. The other sections open once a student project is open.</p>
  <div className={s.actions}><button disabled={!!busy} onClick={openSaved}>Continue a Saved Transcript</button></div>
  {activeLicenses.filter(l=>!l.project_id).length>0&&<><h2>Create a New Transcript</h2>{activeLicenses.filter(l=>!l.project_id).map(l=><button key={l.id} disabled={!!busy} onClick={()=>begin(l.id)}>Use purchase from {new Date(l.purchased_at).toLocaleDateString('en-US')}</button>)}</>}
- {!activeLicenses.some(l=>!l.project_id)&&<p>{activeLicenses.length?'Your student purchase is already linked to a project. Choose Saved Transcripts and open your .teach-transcript.json project file.':'New purchases are being prepared. No payment is needed to reopen a saved project associated with your account.'}</p>}
+ {!activeLicenses.some(l=>!l.project_id)&&<p>{activeLicenses.length?'Your student purchase is already linked to a project. Choose Saved Transcripts and open your .teach-transcript.json project file.':'No payment is needed to reopen a saved project associated with your account.'}</p>}
+ {!staff && !activeLicenses.some(item => !item.project_id) && <>
+  <h2>Student access</h2>
+  <p>$79 per student for three years of updates and up to 12 unique colleges.</p>
+  <CheckoutButton productKey="transcript-architect"/>
+ </>}
  {staff&&<button disabled={!!busy} onClick={staffProject}>Create Staff Review Project</button>}
  <button className={s.textButton} onClick={()=>nav('home')}>Return to Generator Home</button>
  </>}

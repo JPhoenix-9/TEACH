@@ -5,6 +5,7 @@ import ImageInteractionPolicy from "./components/ImageInteractionPolicy";
 import PrintCopyright from "./components/PrintCopyright";
 
 export const metadata = {
+  metadataBase: new URL("https://teachforlove.com"),
   title: "TEACH",
   description: "Teaching Excellence and Christianity at Home",
   other: {pinterest: "nopin"},

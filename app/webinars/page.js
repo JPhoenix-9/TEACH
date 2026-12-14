@@ -4,6 +4,8 @@ import GuestWebinars from "./GuestWebinars";
 import styles from "./page.module.css";
 
 export const metadata = {
+  alternates: { canonical: "/webinars" },
+  openGraph: { url: "/webinars", images: ["/webinars/common-questions-directory.jpg"] },
   title: "Webinars & Videos | TEACH",
   description: "Free homeschool webinars with Jana Sheridan. Explore 5 Shifts to Stress-Free Homeschooling and answers to common homeschooling questions.",
 };
