@@ -27,17 +27,25 @@ export async function prepareDrafts(){
  for(let offset=0;;offset+=50){
    const res=await fetch(endpoint+'?limit=50&offset='+offset,{headers,cache:'no-store',signal:AbortSignal.timeout(6000)});
    if(!res.ok) throw Error('Template lookup unavailable');
-   const {templates,count}=await res.json();
-   if(count===0)break;
-   if(!Array.isArray(templates))throw Error('Missing template records');
+   // Brevo omits both optional fields on an empty account.
+   if(res.status===204)break;
+   const payload=await res.json();
+   const templates=Array.isArray(payload)?payload:payload?.templates;
+   const count=payload?.count;
+   if(templates==null && payload && !payload.error && !payload.code &&
+      (Number(count)===0 || Object.keys(payload).length===0))break;
+   if(!Array.isArray(templates))throw Error('Missing template records: '+Object.keys(payload||{}).slice(0,5).join(','));
    for(const item of templates)existing.add(item.name);
-   if(templates.length<50 || offset+50>=count)break;
+   if(templates.length<50 || (count!=null && offset+50>=count))break;
  }
  let created=0;
  for(const message of emails){
    if(existing.has(message.name))continue;
    const res=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(template(message)),signal:AbortSignal.timeout(6000)});
-   if(!res.ok)throw Error('Template creation unavailable');
+   if(!res.ok){
+    const reason=(await res.json().catch(()=>null))?.code;
+    throw Error('Template creation returned '+res.status+' '+(/^[a-z_]{1,40}$/.test(reason)?reason:''));
+   }
    created++;
  }
  return {created,existing:emails.length-created};
