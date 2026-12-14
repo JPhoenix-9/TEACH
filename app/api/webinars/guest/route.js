@@ -2,7 +2,7 @@ import { addWebinarContact } from '../../../lib/webinar-brevo';
 import { webinars } from '../../../webinars/catalog';
 
 const playerUrls = {
-  'common-questions': 'https://player.mediadelivery.net/embed/839355/987966f9-f36d-4ebb-8580-a58cda9b78d8?autoplay=false&preload=false',
+  'common-questions': 'https://player.mediadelivery.net/embed/839355/24387b88-adc7-4296-9aae-ebcd013633a0?autoplay=false&preload=false',
 };
 
 export async function POST(request) {
