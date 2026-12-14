@@ -1,3 +1,4 @@
+import {publicPlayer} from '../../../lib/public-player.mjs';
 import { addWebinarContact } from '../../../lib/webinar-brevo';
 import { webinars } from '../../../webinars/catalog';
 
@@ -11,8 +12,8 @@ export async function POST(request) {
   }
 
   const body = await request.json().catch(() => null);
-  const webinar = webinars.find(item => item.id === body?.webinar && item.available);
-  const src = webinar && playerUrls[webinar.id];
+  const webinar = webinars.find(item => item.id === body?.webinar);
+  const src = webinar?.id==='5-shifts'?await publicPlayer('5-shifts'):webinar?.available && playerUrls[webinar.id];
   if (!src) return Response.json({ error: 'This webinar is coming soon.' }, { status: 404 });
 
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';

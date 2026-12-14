@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabase-browser';
+import {publicPlayer} from '../../lib/public-player.mjs';
 import Material from '../../resources/Material';
 import s from '../../components/account.module.css';
 
@@ -53,7 +54,7 @@ export default function Watch() {
 
       if (!active) return;
       if (error) throw error;
-      setRecording({ slug, materials: data });
+      setRecording({ slug, materials: data, player:slug==='5-shifts'?await publicPlayer(slug):questionsPlayer });
     }
 
     loadRecording().catch(() => {
@@ -62,16 +63,16 @@ export default function Watch() {
     return () => { active = false; };
   }, []);
 
-  const showQuestionsPlayer = recording?.slug === 'common-questions';
+  const showPlayer = !!recording?.player;
 
   return (
     <div className={s.recordsPanel}>
       {message && <p role="status">{message}</p>}
       {!message && !recording && <p role="status">Checking your webinar registration…</p>}
-      {showQuestionsPlayer && (
+      {showPlayer && (
         <iframe
-          title="Top 10 Questions About Homeschooling"
-          src={questionsPlayer}
+          title={recording.slug==='5-shifts'?'5 Shifts to Stress-Free Homeschooling':'Top 10 Questions About Homeschooling'}
+          src={recording.player}
           width="1280"
           height="720"
           allow="fullscreen; picture-in-picture"
@@ -80,7 +81,7 @@ export default function Watch() {
         />
       )}
       {recording?.materials.map(material => <Material key={material.id} material={material} />)}
-      {recording && !showQuestionsPlayer && !recording.materials.length && <p>This recording is being prepared.</p>}
+      {recording && !showPlayer && !recording.materials.length && <p>This recording is being prepared.</p>}
       <div className={s.links}>
         <a href="/webinars">Webinar collection</a>
         <a href="/webinars/registered">Your registered webinars</a>

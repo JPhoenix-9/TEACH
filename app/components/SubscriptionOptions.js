@@ -13,6 +13,7 @@ const offers = {
 };
 
 export default function SubscriptionOptions({product}) {
+  const [pack,setPack]=useState(null);
   const [available, setAvailable] = useState(null);
   const [management, setManagement] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,6 +27,7 @@ export default function SubscriptionOptions({product}) {
       .then(result => {
         if (result.ready && Array.isArray(result.plans)) {
           setAvailable(result.plans);
+          if(product==='activity-generator' && Number.isSafeInteger(result.packCredits) && result.packCredits>0)setPack(result.packCredits);
           setManagement(result.manageSubscriptions === true);
         } else {
           setAvailable([]);
@@ -35,7 +37,7 @@ export default function SubscriptionOptions({product}) {
         if (!controller.signal.aborted) setAvailable([]);
       });
     return () => controller.abort();
-  }, []);
+  }, [product]);
 
   async function openBilling(choice) {
     if (busy) return;
@@ -83,6 +85,8 @@ export default function SubscriptionOptions({product}) {
           disabled={busy} onClick={() => openBilling(key)}>Subscribe for {label}</button>)}
       </div>
     </> : <p>Subscription checkout is currently unavailable. Please try again shortly.</p>}
+    {pack && <div><h3>Activity expansion pack</h3><p>For active subscribers. Use your included credits first. Extra credits carry forward. One payment, no automatic refills.</p>
+      <button type="button" className={styles.primary} disabled={busy} onClick={()=>openBilling('activity-pack')}>Buy {pack} credits for $1.49</button></div>}
     {management && <button type="button" className={styles.textLink} disabled={busy}
       onClick={() => openBilling('manage-' + product)}>Manage billing</button>}
     {error && <p role="alert">{error} <a href="/contact">Contact TEACH</a></p>}

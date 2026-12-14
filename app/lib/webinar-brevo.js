@@ -120,3 +120,18 @@ export async function removeWebinarContact(email) {
     }
   }
 }
+
+export async function webinarCounts() {
+  const names = [listName, ...resourceLists.values()];
+  const counts = names.map(() => null);
+  for (let offset=0; offset<10000; offset+=50) {
+    const response = await brevo('/lists?limit=50&offset='+offset);
+    if (!response.ok || !Array.isArray(response.data?.lists)) throw new Error('List counts unavailable');
+    for (const list of response.data.lists) {
+      const index = names.indexOf(list.name);
+      if (index >= 0 && Number.isSafeInteger(list.uniqueSubscribers)) counts[index] = list.uniqueSubscribers;
+    }
+    if (counts.every(value=>value!==null) || response.data.lists.length<50) break;
+  }
+  return counts;
+}

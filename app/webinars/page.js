@@ -1,3 +1,4 @@
+import {publicPlayer} from '../lib/public-player.mjs';
 import SiteFooter from "../components/SiteFooter";
 import Header from "../components/Header";
 import GuestWebinars from "./GuestWebinars";
@@ -20,7 +21,7 @@ export default async function Webinars({ searchParams }) {
         <h1>Webinars &amp; Videos</h1>
         <p>Free homeschooling webinars with Jana Sheridan.</p>
       </section>
-      <GuestWebinars initialSelection={webinar} />
+      <GuestWebinars shiftsOpen={!!(await publicPlayer('5-shifts'))} initialSelection={webinar} />
 
       <section className={styles.about}>
         <div className={styles.aboutInner}><p className={styles.eyebrow}>YOUR PRESENTER</p><h2>Meet Jana Sheridan</h2><p>A veteran homeschool mom and former private Christian school principal, Jana brings more than 25 years of teaching experience across every grade level. She has led a homeschool support group of more than 100 families and written a newspaper column on parenting and children’s health.</p></div>

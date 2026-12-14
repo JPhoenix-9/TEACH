@@ -1,6 +1,6 @@
 import {PDFDocument,rgb} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import {SUBJECTS,transcriptGroups,totals,isCertified,reportMatches,safeFilename} from './model.mjs';
+import {SUBJECTS,scoreLine,transcriptGroups,totals,isCertified,reportMatches,safeFilename} from './model.mjs';
 export async function buildDocument(project,kind='transcript',report=null,fontBytes=null){
  if(kind==='transcript'&&!isCertified(project))throw new Error('Review and certify your transcript before downloading.');
  if(kind==='transcript'&&report&&!reportMatches(report,project))throw new Error('Your record has changed. Recheck this school before downloading its version.');
@@ -22,7 +22,7 @@ export async function buildDocument(project,kind='transcript',report=null,fontBy
   heading('Official sources consulted');for(const url of report.sources)line(url,8);heading('Review limits');line(`This review compares the entered record with published requirements as of ${new Date(report.checkedAt).toLocaleDateString('en-US')}. It does not guarantee admission or acceptance of coursework. Confirm current requirements with the institution before submitting an application.`);if(!reportMatches(report,project))line('The student record has changed since this report. Recheck the school for an updated comparison.');
  }else{
   line(project.school.name,21);for(const v of [project.school.address,[project.school.email,project.school.phone].filter(Boolean).join(' · ')])if(v)line(v,9);rule();
-  heading(kind==='addendum'?'Course Description Addendum':'High School Transcript',17);line(`Student: ${project.student.name}`,12);line(`${project.student.status==='graduated'?'Graduation date':'Expected graduation'}: ${project.student.graduation}`);line(project.student.status==='graduated'?'Graduated':'Currently enrolled');if(report)line(`Prepared for ${report.institution.name}`);gap();
+  heading(kind==='addendum'?'Course Description Addendum':'High School Transcript',17);line(`Student: ${project.student.name}`,12);line(`${project.student.status==='graduated'?'Graduation date':'Expected graduation'}: ${project.student.graduation}`);line(project.student.status==='graduated'?'Graduated':'Currently enrolled');if(kind==='transcript'&&scoreLine(project.student))line(scoreLine(project.student));if(report)line(`Prepared for ${report.institution.name}`);gap();
   if(kind==='addendum'){
    for(const subject of SUBJECTS){const courses=project.courses.filter(c=>c.subject===subject&&c.description.trim());if(!courses.length)continue;heading(subject);for(const c of courses){heading(`${c.title} — ${c.credit} credit${c.credit===1?'':'s'}`,11);line(c.description);}}
   }else{
