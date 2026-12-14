@@ -60,6 +60,15 @@ const resourceLists = new Map([
   ['5-shifts', 'TEACH • Five Shifts'],
 ]);
 
+export async function prepareWebinarLists() {
+  const listId = await setup();
+  const segments = {};
+  for (const [slug, name] of resourceLists) {
+    segments[slug] = await setup(name);
+  }
+  return { listId, segments };
+}
+
 async function findContact(email) {
   const result = await brevo('/' + encodeURIComponent(email));
   if (result.status === 404) return null;

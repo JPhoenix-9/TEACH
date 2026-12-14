@@ -13,7 +13,7 @@ const offers = {
 };
 
 export default function SubscriptionOptions({product}) {
-  const [available, setAvailable] = useState([]);
+  const [available, setAvailable] = useState(null);
   const [management, setManagement] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -21,15 +21,19 @@ export default function SubscriptionOptions({product}) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(endpoint + '/status', {signal: controller.signal})
+    fetch(endpoint + '/status', {signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)])})
       .then(response => response.json())
       .then(result => {
         if (result.ready && Array.isArray(result.plans)) {
           setAvailable(result.plans);
           setManagement(result.manageSubscriptions === true);
+        } else {
+          setAvailable([]);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!controller.signal.aborted) setAvailable([]);
+      });
     return () => controller.abort();
   }, []);
 
@@ -69,6 +73,7 @@ export default function SubscriptionOptions({product}) {
     }
   }
 
+  if (available === null) return <p role="status">Checking subscription options…</p>;
   const options = offers[product].filter(([key]) => available.includes(key));
   return <>
     {options.length ? <>
@@ -77,7 +82,7 @@ export default function SubscriptionOptions({product}) {
         {options.map(([key, label]) => <button key={key} type="button" className={styles.primary}
           disabled={busy} onClick={() => openBilling(key)}>Subscribe for {label}</button>)}
       </div>
-    </> : <p>New subscriptions are being prepared.</p>}
+    </> : <p>Subscription checkout is currently unavailable. Please try again shortly.</p>}
     {management && <button type="button" className={styles.textLink} disabled={busy}
       onClick={() => openBilling('manage-' + product)}>Manage billing</button>}
     {error && <p role="alert">{error} <a href="/contact">Contact TEACH</a></p>}

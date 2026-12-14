@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { supabaseProjectUrl, supabasePublishableKey } from '../../../lib/supabase-config.mjs';
 
-import { addWebinarContact, removeWebinarContact, setup } from '../../../lib/webinar-brevo';
+import { addWebinarContact, removeWebinarContact, prepareWebinarLists } from '../../../lib/webinar-brevo';
 
 export async function POST(request) {
   const token = request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
@@ -26,7 +26,7 @@ export async function POST(request) {
       const role = await sb.from('teach_administrators').select('user_id').eq('user_id', user.id).maybeSingle();
       if (role.error) throw new Error('Administrator lookup failed');
       if (!role.data) return Response.json({ error: 'Administrator access is required.' }, { status: 403 });
-      return Response.json({ listId: await setup() });
+      return Response.json(await prepareWebinarLists());
     }
 
     const [registration, profile] = await Promise.all([

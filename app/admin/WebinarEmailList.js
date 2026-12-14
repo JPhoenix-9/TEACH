@@ -14,8 +14,8 @@ export default function WebinarEmailList() {
     try {
       const response = await updateWebinarEmailList(getSupabase(), 'setup');
       if (!response?.ok) throw new Error();
-      const { listId } = await response.json();
-      setStatus('TEACH Webinar Registrants is ready in Brevo (list ' + listId + ').');
+      const { listId, segments } = await response.json();
+      setStatus(`Brevo lists ready. All registrants (#${listId}), Top 10 Questions (#${segments['common-questions']}) and Five Shifts (#${segments['5-shifts']}).`);
     } catch {
       setStatus('The Brevo list could not be set up. Try again shortly.');
     } finally {
@@ -26,7 +26,7 @@ export default function WebinarEmailList() {
   return (
     <div>
       <button type="button" onClick={setup} disabled={busy}>
-        {busy ? 'Checking Brevo…' : 'Set up webinar email list'}
+        {busy ? 'Checking Brevo…' : 'Check webinar email lists'}
       </button>
       {status && <p role="status">{status}</p>}
     </div>

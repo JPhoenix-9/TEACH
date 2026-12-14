@@ -12,7 +12,7 @@ const destinations = [
   { image: "/Icons/courses-curriculum.png", title: "Courses & Curriculum", text: "Thoughtful resources for learning at home.", href: "/curriculum", status: "Paid curriculum" },
   { image: "/Icons/generators.png", title: "Generators", text: "Plan hands-on activities or build a high school transcript.", href: "/generators", status: "Explore the tools" },
   { image: "/Icons/blueprint.png", title: "Homeschool Success Blueprint", text: "A practical path for building a homeschool that fits your family.", href: "/blueprint", status: "Paid course" },
-  { image: "/Icons/planner.png", title: "Planner & Attendance", text: "Keep the essentials organized without turning home into school administration.", href: "/planner", status: "Try a preview" },
+  { image: "/Icons/planner.png", title: "Planner & Attendance", text: "Keep the essentials organized without turning home into school administration.", href: "/planner", status: "$5.99 per year" },
   { image: "/Icons/library.png", title: "TEACH Library", text: "Free articles, guidance, ideas, and resources to return to whenever you need them.", href: "/library", status: "Free to read" },
   { image: "/Icons/webinars.png", title: "Webinars & Videos", text: "Watch practical teaching and homeschool guidance on your own time.", href: "/webinars", status: "Free with email" },
   { image: "/Icons/front-porch.png", title: "The Front Porch", text: "Meet other families with the complete Blueprint, GAP or an eligible generator purchase.", href: "/front-porch", status: "Member community" },
