@@ -31,12 +31,12 @@ export async function POST(req){
   const {data:balance,error:balanceError}=await sb.rpc('activity_balance');
   if(balanceError)throw Error('balance unavailable');
   const price=balance?.costs?.[action];
-  if(balance && req.headers.get('x-activity-quote')!==String(price))return json({error:'The credit price changed. Refresh to review it.'},409);
-  if(balance && price>balance.included+balance.extra)return json({error:'You need more credits for this request.'},409);
+  if(balance && req.headers.get('x-activity-quote')!==String(price))return json({error:'Your usage information changed. Refresh the page and try again.'},409);
+  if(balance && price>balance.included+balance.extra)return json({error:'You don’t have enough allowance left for this request. You can wait for the monthly reset or add an expansion pack.'},409);
   async function complete(result){
    if(!balance)return json(result);
    const debit=await sb.rpc('activity_balance',{p_action:action,p_quote:price});
-   if(debit.error)return json({error:'Your balance or rate changed. Refresh to check your remaining credits.'},409);
+   if(debit.error)return json({error:'Refresh the page to check your remaining allowance.'},409);
    return json({...result,creditBalance:debit.data});
   }
   const {error:limitError}=await sb.rpc('reserve_activity_request');if(limitError)return json({error:'Please wait a moment before generating again. The daily limit is 100 requests.'},429);
