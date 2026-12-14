@@ -1,4 +1,5 @@
 'use client';
+import {allowancePercent,monthlyAllowance} from '../../lib/activity-allowance.mjs';
 import {useEffect,useRef,useState} from 'react';
 import {getSupabase} from '../../lib/supabase-browser';
 import LearningProfiles from '../../account/LearningProfiles';
@@ -122,11 +123,12 @@ export default function ActivityGenerator(){
  return <main className={s.page}>
  <nav className={s.top} aria-label="Activity navigation"><a className={s.siteReturn} href="/">← Back to TEACH</a><a className={s.workspaceLink} href="/my-desk">My Desk</a><a className={s.workspaceLink} href="/account">My Account</a>{auth==='ready'&&screen!=='home'&&<button className={s.homeReturn} disabled={!!busy} onClick={()=>{setScreen('home');setMessage('');}}>Generator Home</button>}</nav>
  <div className={s.brand}><span>TEACH</span><small>ACTIVITY GENERATOR</small></div>
- {auth==='ready'&&balance&&<aside style={{background:'#fffaf0',color:'#372e25',padding:16,maxWidth:760,margin:'10px auto'}} aria-label="Activity credits">
-  <strong>{balance.included} monthly credits remaining · {balance.extra} extra credits</strong>
-  <p>Monthly credits are used first. Extra credits carry forward.</p>
-  <p>{Object.entries({materials:'Supplies',ideas:'Three ideas',substitute:'Substitution',plan:'Full plan',revise:'Revision',trips:'Trip search'}).map(([key,label])=>label+' '+balance.costs[key]).join(' · ')} credits per request</p>
-  <a href="/generators#activity-generator">Expansion pack options</a>
+ {auth==='ready'&&balance&&<aside style={{background:'#fffaf0',color:'#372e25',padding:16,maxWidth:760,margin:'10px auto'}} aria-label="Activity usage">
+  <strong>{allowancePercent(balance.included)} of your monthly allowance left</strong>
+  <progress aria-label="Monthly allowance remaining" style={{display:'block',width:'100%',accentColor:'#245642',marginBlock:8}} max={monthlyAllowance} value={balance.included}/>
+  {balance.extra>0&&<p>Expansion packs give you another {allowancePercent(balance.extra)} of a full month to use. Unused extras roll over.</p>}
+  {balance.included+balance.extra<=monthlyAllowance/10&&<p role="status">{balance.included+balance.extra===0?'You’ve used all your available allowance.':'You’re running low.'} Your monthly allowance resets on the first of the month.</p>}
+  <a href="/generators#activity-expansion">Add an extra 25% of your monthly allowance for $1.49</a>
  </aside>}
  <section className={`${s.panel} ${screen!=='home'&&auth==='ready'?(['request','materials','profiles'].includes(screen)?s.requestPanel:s.wide):''}`} aria-busy={!!busy}>
  <h1 className={screen==='home'||auth!=='ready'?s.welcomeHeading:undefined} ref={heading} tabIndex={-1}>{screen==='home'||auth!=='ready'?'What will you discover together today?':({request:planning==='trip'?'Plan a field trip':'Plan an activity',trips:'Plan a field trip',materials:'What do you have available?',results:'Your next possibilities',plan:'Activity Instructions',saved:'Saved plans',profiles:'Your family profile'})[screen]}</h1>

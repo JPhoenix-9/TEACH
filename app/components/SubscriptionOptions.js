@@ -1,5 +1,6 @@
 'use client';
 
+import {allowancePercent} from '../lib/activity-allowance.mjs';
 import {useEffect, useState} from 'react';
 import {getSupabase} from '../lib/supabase-browser';
 import {supabaseProjectUrl} from '../lib/supabase-config.mjs';
@@ -85,8 +86,10 @@ export default function SubscriptionOptions({product}) {
           disabled={busy} onClick={() => openBilling(key)}>Subscribe for {label}</button>)}
       </div>
     </> : <p>Subscription checkout is currently unavailable. Please try again shortly.</p>}
-    {pack && <div><h3>Activity expansion pack</h3><p>For active subscribers. Use your included credits first. Extra credits carry forward. One payment, no automatic refills.</p>
-      <button type="button" className={styles.primary} disabled={busy} onClick={()=>openBilling('activity-pack')}>Buy {pack} credits for $1.49</button></div>}
+    {pack && <div id="activity-expansion"><h3>Need a little more this month?</h3>
+      <p>Each expansion pack adds <strong>{allowancePercent(pack)} of your full monthly allowance</strong>. We use your monthly allowance first. Unused extras roll over and are available while your subscription is active.</p>
+      <button type="button" className={styles.primary} disabled={busy} onClick={()=>openBilling('activity-pack')}>Add an extra {allowancePercent(pack)} for $1.49</button>
+      <p>One-time purchase. No automatic refills.</p></div>}
     {management && <button type="button" className={styles.textLink} disabled={busy}
       onClick={() => openBilling('manage-' + product)}>Manage billing</button>}
     {error && <p role="alert">{error} <a href="/contact">Contact TEACH</a></p>}
