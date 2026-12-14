@@ -6,6 +6,8 @@ import SalesVideo from "./SalesVideo";
 import {BLUEPRINT_MODULES,BLUEPRINT_BUNDLE,BLUEPRINT_SAVINGS_CENTS,blueprintPrice} from "../lib/blueprint-catalog.mjs";
 
 export const metadata = {
+  alternates: { canonical: "/blueprint" },
+  openGraph: { url: "/blueprint", images: ["/products/homeschool-success-blueprint-approved.jpg"] },
   title: "Homeschool Success Blueprint | TEACH",
   description: "A six-module, self-paced course helping parents homeschool with confidence, choose curriculum, teach effectively, and build a home life that supports learning.",
 };

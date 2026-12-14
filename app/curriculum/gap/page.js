@@ -5,6 +5,8 @@ import styles from "./page.module.css";
 import {GAP_PACKAGES} from "../../lib/gap-catalog.mjs";
 
 export const metadata = {
+  alternates: { canonical: "/curriculum/gap" },
+  openGraph: { url: "/curriculum/gap", images: ["/products/gap-curriculum-thumbnail.jpg"] },
   title: "GAP Curriculum | TEACH",
   description: "Download GAP and be homeschooling in 20 minutes. Zero worksheets. Complete age-appropriate curriculum, teaching methods, and instructions for 4–6 weeks, with no other purchase needed.",
 };
