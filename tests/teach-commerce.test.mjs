@@ -82,6 +82,6 @@ test('student checkout availability requires explicit service configuration', as
     const env = name => name === 'TRANSCRIPT_CHECKOUT_ENABLED' ? enabled : undefined;
     const handle = createHandler({admin, Stripe:StatusStripe, env});
     const result = await handle(new Request('https://example.invalid/teach-commerce/status'));
-    assert.deepEqual(await result.json(), {ready:true, transcriptReady:enabled === 'true'});
+    assert.deepEqual(await result.json(), {ready:true, plans:[], manageSubscriptions:false, transcriptReady:enabled === 'true'});
   }
 });

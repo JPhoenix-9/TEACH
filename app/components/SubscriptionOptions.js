@@ -1,0 +1,85 @@
+'use client';
+
+import {useEffect, useState} from 'react';
+import {getSupabase} from '../lib/supabase-browser';
+import {supabaseProjectUrl} from '../lib/supabase-config.mjs';
+import {authPath, accountSetupPath} from '../lib/auth-return.mjs';
+import styles from './page-frame.module.css';
+
+const endpoint = supabaseProjectUrl + '/functions/v1/teach-commerce';
+const offers = {
+  planner: [['planner-year', '$5.99 per year']],
+  'activity-generator': [['activity-month', '$4.99 per month'], ['activity-year', '$47.88 per year']],
+};
+
+export default function SubscriptionOptions({product}) {
+  const [available, setAvailable] = useState([]);
+  const [management, setManagement] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const path = product === 'planner' ? '/planner' : '/generators';
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(endpoint + '/status', {signal: controller.signal})
+      .then(response => response.json())
+      .then(result => {
+        if (result.ready && Array.isArray(result.plans)) {
+          setAvailable(result.plans);
+          setManagement(result.manageSubscriptions === true);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  async function openBilling(choice) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const {data} = await getSupabase().auth.getSession();
+      if (!data.session) {
+        window.location.assign(authPath('login', path));
+        return;
+      }
+      const response = await fetch(endpoint + '/checkout', {
+        method:'POST',
+        headers:{Authorization:'Bearer ' + data.session.access_token, 'Content-Type':'application/json'},
+        body: JSON.stringify({product:choice}),
+        signal: AbortSignal.timeout(30000),
+      });
+      const result = await response.json();
+      if (result.code === 'profile_required') {
+        window.location.assign(accountSetupPath(path));
+        return;
+      }
+      if (!response.ok) {
+        setError(result.error || 'Please try again shortly.');
+        return;
+      }
+      const url = new URL(result.url);
+      const expected = choice.startsWith('manage-') ? 'https://billing.stripe.com' : 'https://checkout.stripe.com';
+      if (url.origin !== expected) throw new Error('Unexpected billing destination');
+      window.location.assign(url.href);
+    } catch {
+      setError('Billing could not open. Please try again or contact TEACH.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const options = offers[product].filter(([key]) => available.includes(key));
+  return <>
+    {options.length ? <>
+      <p>Subscriptions renew automatically. Cancel in Manage billing to keep access through the end of your paid term.</p>
+      <div className={styles.actions}>
+        {options.map(([key, label]) => <button key={key} type="button" className={styles.primary}
+          disabled={busy} onClick={() => openBilling(key)}>Subscribe for {label}</button>)}
+      </div>
+    </> : <p>New subscriptions are being prepared.</p>}
+    {management && <button type="button" className={styles.textLink} disabled={busy}
+      onClick={() => openBilling('manage-' + product)}>Manage billing</button>}
+    {error && <p role="alert">{error} <a href="/contact">Contact TEACH</a></p>}
+  </>;
+}

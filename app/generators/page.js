@@ -1,3 +1,4 @@
+import SubscriptionOptions from '../components/SubscriptionOptions';
 import PageFrame from "../components/PageFrame";
 import styles from "../components/page-frame.module.css";
 
@@ -9,7 +10,8 @@ export default function Page(){
    <h2 id="activity-generator">Activity &amp; Enrichment Generator</h2>
    <p>Explore a topic together with activities shaped around your children, available time, budget, and supplies. Choose from three ideas, develop a full plan, or look for related field trip opportunities.</p>
    <div className={styles.actions}><a className={styles.primary} href="/generators/activity">Open Activity Generator →</a></div>
-   <p className={styles.muted}>Sign in with the TEACH account that has generator access. New subscriptions are still being prepared.</p>
+   <p className={styles.muted}>Sign in with the TEACH account that has generator access.</p>
+   <SubscriptionOptions product="activity-generator"/>
   </section>
   <section className={`${styles.section} ${styles.soft}`} aria-labelledby="more-generators">
    <h2 id="more-generators">More tools in preparation</h2>

@@ -1,3 +1,4 @@
+import {availablePlans, plans, subscriptionCheckout, billingPortal, processSubscriptionEvent} from './recurring.mjs';
 export const ACCOUNT_ID='acct_1UTS0sEH2BoIIOEO';
 const privateCouponId='teach_private_blueprint_gap_fulfillment_test';
 const privateProduct='gap-bundle-k2';
@@ -64,6 +65,10 @@ export function createHandler({admin,Stripe,env, sandbox=null}){
     try{event=await stripe.webhooks.constructEventAsync(await request.text(),request.headers.get('stripe-signature')||'',signing,300,Stripe.createSubtleCryptoProvider());}
     catch{return json({error:'Invalid webhook signature.'},400);}
     if(event.livemode!==livemode||event.account&&event.account!==accountId)return json({error:'Wrong Stripe account or environment.'},400);
+    if (['invoice.paid','customer.subscription.deleted'].includes(event.type)) {
+      await processSubscriptionEvent({event,admin,stripe});
+      return json({received:true});
+    }
     if(!['checkout.session.completed','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','checkout.session.expired'].includes(event.type))return json({received:true});
     const session=await stripe.checkout.sessions.retrieve(event.data.object.id);
     if(session.metadata?.teach_order_id==null)return json({received:true});
@@ -86,7 +91,7 @@ export function createHandler({admin,Stripe,env, sandbox=null}){
    }
    const account=await stripe.accounts.retrieve();
    if(account.id!==accountId||!account.charges_enabled)return action==='status'?json({ready:false}):json({error:'TEACH payment setup needs attention. No payment has been taken.'},503);
-   if(action==='status')return json({ready:true,transcriptReady:env('TRANSCRIPT_CHECKOUT_ENABLED')==='true'});
+   if(action==='status')return json({ready:true,plans:availablePlans(env),manageSubscriptions:!!env('TEACH_PORTAL_CONFIG'),transcriptReady:env('TRANSCRIPT_CHECKOUT_ENABLED')==='true'});
    if(action==='cancel'){
     const pending=await admin.from('teach_orders').select('*').eq('user_id',user.id).eq('state','reserved').like('product_key','gap-%').limit(1).maybeSingle();
     if(pending.error)throw new Error('pending_order_unavailable');
@@ -103,6 +108,12 @@ export function createHandler({admin,Stripe,env, sandbox=null}){
    if(typeof body.product!=='string'||Object.keys(body).some(k=>k!=='product'))return json({error:'Choose a valid TEACH product.'},400);
    const privateCheckout=livemode&&body.product===privateProduct&&!!privateTestUser&&user.id===privateTestUser;
    if(privatePreviews.includes(origin)&&!privateCheckout)return json({error:'This preview is only for the private checkout test.'},403);
+   if (plans.has(body.product)) {
+     return await subscriptionCheckout({stripe, admin, user, env, name:body.product, json});
+   }
+   if (['manage-planner','manage-activity-generator'].includes(body.product)) {
+     return await billingPortal({stripe, admin, user, env, product:body.product.slice(7), json});
+   }
    if(body.product.startsWith('gap-bundle-')&&livemode&&!privateCheckout)return json({error:'The combined offer is still being tested.'},503);
    if(body.product==='transcript-architect'&&env('TRANSCRIPT_CHECKOUT_ENABLED')!=='true')return json({error:'Transcript Architect purchases are being prepared. No payment has been taken.'},503);
    const reserved=await admin.rpc('reserve_teach_order',{p_user:user.id,p_key:body.product,p_origin:origin});
