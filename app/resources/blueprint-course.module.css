@@ -11,7 +11,7 @@
 .moduleName { color: #665f53; margin-top: 0; }
 .viewer { min-width: 0; }
 .viewer h3 { margin: .5rem 0 1rem; }
-.viewer video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #191b17; border-radius: 8px; }
+.viewer video, .viewer iframe { border: 0; display: block; width: 100%; aspect-ratio: 16 / 9; background: #191b17; border-radius: 8px; }
 .controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin: 1rem 0; }
 .controls button { border: 1px solid #657356; background: #fffaf0; color: #393d31; border-radius: 6px; padding: .7rem; font: inherit; cursor: pointer; }
 .controls button:disabled { opacity: .45; cursor: default; }

@@ -15,7 +15,7 @@ const sections={
  webinars:{path:'/webinars/registered',name:'registered webinars',browse:'/webinars'},
 };
 
-export default function OwnedContent({section}){
+export default function OwnedContent({section,privatePlayback=false}){
  const {path,name,browse}=sections[section];
  const [data,setData]=useState(null),[error,setError]=useState(false);
 
@@ -52,7 +52,7 @@ export default function OwnedContent({section}){
   {error?<p role="alert">We couldn’t load your {name}. Refresh or <a href="/contact">contact TEACH</a>.</p>:!data?
    <p role="status">Opening your {name}…</p>:<>
    {section==='blueprint'&&<>
-    {data.lessons.length>0&&<BlueprintCourse lessons={data.lessons}/>}
+    {data.lessons.length>0&&<BlueprintCourse lessons={data.lessons} privatePlayback={privatePlayback}/>}
     {data.materials.map(material=><Material key={material.id} material={material}/>)}
     {!data.lessons.length&&!data.materials.length&&<p>No Blueprint lessons are available on this account. <a href="/contact">Get help with an earlier purchase</a>.</p>}
    </>}
